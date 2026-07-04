@@ -1,7 +1,7 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
+import { getFirestore, type Firestore } from "firebase/firestore";
+import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -12,10 +12,46 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
-const googleProvider = new GoogleAuthProvider();
+let app: FirebaseApp;
+let auth: Auth;
+let db: Firestore;
+let storage: FirebaseStorage;
+let googleProvider: GoogleAuthProvider;
+
+function initializeFirebase() {
+  if (getApps().length) {
+    app = getApp();
+  } else {
+    app = initializeApp(firebaseConfig);
+  }
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
+  googleProvider = new GoogleAuthProvider();
+}
+
+if (typeof window !== "undefined" && firebaseConfig.apiKey) {
+  initializeFirebase();
+}
+
+export function getFirebaseAuth(): Auth {
+  if (!auth) initializeFirebase();
+  return auth;
+}
+
+export function getFirebaseDb(): Firestore {
+  if (!db) initializeFirebase();
+  return db;
+}
+
+export function getFirebaseStorage(): FirebaseStorage {
+  if (!storage) initializeFirebase();
+  return storage;
+}
+
+export function getGoogleProvider(): GoogleAuthProvider {
+  if (!googleProvider) initializeFirebase();
+  return googleProvider;
+}
 
 export { app, auth, db, storage, googleProvider };
