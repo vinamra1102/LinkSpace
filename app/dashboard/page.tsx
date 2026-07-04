@@ -9,6 +9,7 @@ import { fetchProfile, type UserProfile } from "@/lib/profile";
 import { fetchLinks, type LinkItem } from "@/lib/links";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import DashboardSkeleton from "@/components/dashboard/Skeleton";
 
 function DashboardContent() {
   const { user, signOut } = useAuth();

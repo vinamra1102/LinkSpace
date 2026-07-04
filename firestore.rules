@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Username reservations: public read, no direct write (only via transactions during signup)
+    match /usernames/{username} {
+      allow read: if true;
+      allow write: if false; // Only admin/transaction writes during signup
+    }
+
+    // User profiles: public read, owner write
+    match /users/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid;
+
+      // Links subcollection: public read, owner write
+      match /links/{linkId} {
+        allow read: if true;
+        allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Link owner mapping: public read (needed for click tracking), no direct write
+    match /linkOwners/{linkId} {
+      allow read: if true;
+      allow write: if false; // Only written server-side during link creation
+    }
+  }
+}
