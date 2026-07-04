@@ -1,6 +1,5 @@
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { getFirebaseDb, getFirebaseStorage } from "./firebase";
+import { getFirebaseDb } from "./firebase";
 
 export interface UserProfile {
   username: string;
@@ -16,20 +15,8 @@ export async function fetchProfile(uid: string): Promise<UserProfile | null> {
   return userDoc.data() as UserProfile;
 }
 
-export async function updateProfile(uid: string, data: Partial<Pick<UserProfile, "displayName" | "bio">>) {
+export async function updateProfile(uid: string, data: Partial<Pick<UserProfile, "displayName" | "bio" | "avatarURL">>) {
   const db = getFirebaseDb();
   const userRef = doc(db, "users", uid);
   await updateDoc(userRef, data);
-}
-
-export async function uploadAvatar(uid: string, file: File): Promise<string> {
-  const storage = getFirebaseStorage();
-  const avatarRef = ref(storage, `avatars/${uid}`);
-  await uploadBytes(avatarRef, file);
-  const downloadURL = await getDownloadURL(avatarRef);
-
-  const db = getFirebaseDb();
-  await updateDoc(doc(db, "users", uid), { avatarURL: downloadURL });
-
-  return downloadURL;
 }
