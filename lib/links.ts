@@ -3,6 +3,7 @@ import {
   doc,
   getDocs,
   addDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   writeBatch,
@@ -34,13 +35,15 @@ export async function fetchLinks(uid: string): Promise<LinkItem[]> {
 export async function addLink(uid: string, title: string, url: string, order: number) {
   const db = getFirebaseDb();
   const linksRef = collection(db, "users", uid, "links");
-  await addDoc(linksRef, {
+  const docRef = await addDoc(linksRef, {
     title,
     url,
     order,
     clicks: 0,
     createdAt: serverTimestamp(),
   });
+  // Store mapping so click endpoint can find the owner
+  await setDoc(doc(db, "linkOwners", docRef.id), { uid });
 }
 
 export async function updateLink(uid: string, linkId: string, data: Partial<Pick<LinkItem, "title" | "url">>) {
